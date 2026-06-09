@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Недельный апдейт — Маркетинг</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1117;
+    --surface: #161b22;
+    --border: #2a3140;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --pink: #f778ba;
+    --cyan: #39d2c0;
+    --orange: #db6d28;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 40px 24px 80px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .header { margin-bottom: 48px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+  .header h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 16px; background: linear-gradient(135deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .header-date { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-muted); }
+  .summary { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 48px; }
+  .summary h2 { font-weight: 600; margin-bottom: 14px; color: var(--green); text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .summary ul { list-style: none; }
+  .summary li { position: relative; padding-left: 20px; margin-bottom: 8px; font-size: 14px; }
+  .summary li::before { content: '›'; position: absolute; left: 0; color: var(--cyan); font-weight: 700; font-size: 16px; }
+  .summary a { color: inherit; text-decoration: none; border-bottom: 1px dashed rgba(255,255,255,.15); }
+  .summary a:hover { color: var(--accent); }
+  .group-header { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); font-family: 'JetBrains Mono', monospace; margin-bottom: 16px; margin-top: 40px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .group-count { font-size: 11px; font-weight: 500; background: rgba(88,166,255,.12); color: var(--accent); padding: 2px 8px; border-radius: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-bottom: 8px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; transition: border-color 0.2s, transform 0.2s; position: relative; overflow: hidden; }
+  .card:hover { border-color: #3a4250; transform: translateY(-2px); }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+  .card[data-status="Live"]::before { background: var(--green); }
+  .card[data-status="Development"]::before { background: var(--yellow); }
+  .card[data-status="Discovery"]::before { background: var(--purple); }
+  .card[data-status="Planning"]::before { background: var(--accent); }
+  .card[data-status="Analysis"]::before { background: var(--cyan); }
+  .card[data-status="On Hold"]::before { background: var(--red); }
+  .card[data-status="Done"]::before { background: var(--cyan); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 8px; }
+  .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; line-height: 1.3; }
+  .card-title a { color: inherit; text-decoration: none; border-bottom: 1px dashed rgba(255,255,255,.2); }
+  .card-title a:hover { color: var(--accent); }
+  .badge { display: inline-flex; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; padding: 3px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
+  .badge-live { background: rgba(63,185,80,.15); color: var(--green); }
+  .badge-dev { background: rgba(210,153,34,.15); color: var(--yellow); }
+  .badge-planning { background: rgba(88,166,255,.15); color: var(--accent); }
+  .badge-analysis { background: rgba(57,210,192,.15); color: var(--cyan); }
+  .badge-done { background: rgba(57,210,192,.15); color: var(--cyan); }
+  .badge-hold { background: rgba(248,81,73,.15); color: var(--red); }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .meta-tag { background: rgba(255,255,255,.04); padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+  .owner { color: var(--accent); font-weight: 500; font-size: 12px; }
+  .card-section-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; margin-top: 12px; }
+  .label-done { color: var(--green); }
+  .label-wip { color: var(--yellow); }
+  .label-blocker { color: var(--red); }
+  .card-list { list-style: none; padding: 0; }
+  .card-list li { font-size: 13px; color: var(--text); padding: 3px 0 3px 16px; position: relative; line-height: 1.5; }
+  .card-list li::before { content: '•'; position: absolute; left: 0; font-weight: 700; }
+  .list-done li::before { color: var(--green); }
+  .list-wip li::before { color: var(--yellow); }
+  .list-blocker li::before { color: var(--red); }
+  .card-list a { color: var(--text); text-decoration: none; border-bottom: 1px dashed rgba(255,255,255,.15); }
+  .card-list a:hover { color: var(--accent); }
+  .empty-card { padding: 12px 0 0; font-size: 12px; color: var(--text-muted); font-style: italic; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .filter-btn { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; transition: all .2s; text-transform: uppercase; letter-spacing: 0.5px; }
+  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+  .filter-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+  .filter-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-right: 4px; flex-shrink: 0; line-height: 30px; }
+  @media (max-width: 600px) { body { padding: 24px 12px 60px; } .header h1 { font-size: 24px; } .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Недельный апдейт по проектам маркетинга</h1>
+
+  </div>
+
+  <div class="summary">
+    <h2>Ключевое за неделю</h2>
+    <ul>
+      <li><strong><a href="https://potrade.atlassian.net/browse/MP-22">MC Nigeria</a> / <a href="https://potrade.atlassian.net/browse/MP-23">MC ZA26</a> / <a href="https://potrade.atlassian.net/browse/MP-27">MC Kenya</a></strong> — кампании завершены, переходим к оценке результатов</li>
+      <li><strong><a href="https://potrade.atlassian.net/browse/MP-29">MC MENA (GCC)</a></strong> — утверждены 5 роликов по 3 концепциям (Off Grid / Yalla!, Always Returns, Smart Move Son!)</li>
+      <li><strong>CPA</strong> — Soft Launch завершён, CPA готов к масштабированию; GA-интеграция в финальной фазе, 2 блокера (дедлайн 8 июня)</li>
+      <li><strong><a href="https://potrade.atlassian.net/browse/MP-39">Gamechange</a></strong> — баннеры готовы, основной блокер запуска — GA4-интеграция (цель закрыть к понедельнику)</li>
+      <li><strong>Google UAC</strong> — скорректирован бюджет на июнь, запущен трафик на Pocket: From Traders to Traders (iOS)</li>
+      <li><strong>Партнёрские приложения</strong> — завершено описание всех стадий, согласован Bot SDK с CMO, упрощение трекинга в работе</li>
+      <li><strong>Marketing Process Optimization</strong> — готов проект Influence, перенесена доска Community Shifts</li>
+      <li><strong>Murillo Bombardillo</strong> — пролив остановлен из-за неудовлетворительных результатов</li>
+    </ul>
+  </div>
+
+  <div class="filters" id="type-filters">
+    <span class="filter-label">Тип:</span>
+    <button class="filter-btn active" data-filter-type="all">All</button>
+    <button class="filter-btn" data-filter-type="Marketing Campaign">Marketing Campaign</button>
+    <button class="filter-btn" data-filter-type="Партнерское приложение">Партнерское приложение</button>
+    <button class="filter-btn" data-filter-type="Google Project">Google Project</button>
+    <button class="filter-btn" data-filter-type="Other">Other</button>
+  </div>
+
+  <div class="filters" id="status-filters">
+    <span class="filter-label">Статус:</span>
+    <button class="filter-btn active" data-filter-status="all">All</button>
+    <button class="filter-btn" data-filter-status="Live">Live</button>
+    <button class="filter-btn" data-filter-status="Development">Development</button>
+    <button class="filter-btn" data-filter-status="Analysis">Analysis</button>
+    <button class="filter-btn" data-filter-status="Planning">Planning</button>
+    <button class="filter-btn" data-filter-status="Done">Done</button>
+  </div>
+
+  <!-- ===== MARKETING CAMPAIGNS ===== -->
+  <div class="group-header">Marketing Campaign <span class="group-count">7</span></div>
+  <div class="grid">
+
+    <div class="card" data-status="Development" data-type="Marketing Campaign">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-29" target="_blank">MC MENA (GCC + North Africa)</a></div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Marketing Campaign</span><span class="owner">@Viktor Smirnov</span></div>
+      <div class="card-section-label label-done">Сделано</div>
+      <ul class="card-list list-done">
+        <li>Утверждены 5 роликов по 3 концепциям: Off Grid / Yalla! — Пустыня (2 ролика), Always Returns — Сокол (1 ролик), Smart Move, Son! — Мама и тапок (2 ролика)</li>
+      </ul>
+      <div class="card-section-label label-wip">В работе</div>
+      <ul class="card-list list-wip">
+        <li><strong>MC GCC</strong> — классическая МК. Передача промо: 31.08, МК: 07.09.2026–20.01.2027</li>
+        <li><strong>MC North Africa</strong> — передача промо: 31.07, МК: 10.08–21.11.2026</li>
+      </ul>
+    </div>
+
+    <div class="card" data-status="Live" data-type="Marketing Campaign">
+      <div class="card-top">
+        <div class="card-title">
+          <a href="https://potrade.atlassian.net/browse/MP-22" target="_blank">MC Nigeria</a> /
+          <a href="https://potrade.atlassian.net/browse/MP-23" target="_blank">MC ZA26</a> /
+          <a href="https://potrade.atlassian.net/browse/MP-27" target="_blank">MC Kenya</a>
+        </div>
+        <span class="badge badge-analysis">Analysis</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Marketing Campaign</span><span class="owner">@Viktor Smirnov @Sergey Butov</span></div>
+      <div class="card-section-label label-done">Сделано</div>
+      <ul class="card-list list-done">
+        <li>Кампании завершены</li>
+      </ul>
+      <div class="card-section-label label-wip">В работе</div>
+      <ul class="card-list list-wip">
+        <li>Оценка результатов</li>
+      </ul>
+    </div>
+
+    <div class="card" data-status="Planning" data-type="Marketing Campaign">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-42" target="_blank">MC Pocket Friends</a></div>
+        <span class="badge badge-planning">Planning</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Marketing Campaign</span><span class="owner">@Viktor Smirnov</span></div>
+      <div class="empty-card">Нет обновлений за эту неделю</div>
+    </div>
+
+    <div class="card" data-status="Development" data-type="Marketing Campaign">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-39" target="_blank">GAMECHANGE PARTNERS</a></div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Marketing Campaign</span><span class="owner">@Elena Panagi</span></div>
+      <div class="card-section-label label-done">Сделано</div>
+      <ul class="card-list list-done">
+        <li>Баннеры для закупки готовы</li>
+        <li>GA-интеграция: 4 партнёрских события раскатаны в проде, сверка за 2 июня прошла чисто, кроссдоменка решена через форс-редирект</li>
+      </ul>
+      <div class="card-section-label label-wip">В работе</div>
+      <ul class="card-list list-wip">
+        <li>Лендинги для закупки — на следующей неделе</li>
+        <li>Pocket Store — на стадии решения вопросов по трекингу</li>
+      </ul>
+      <div class="card-section-label label-blocker">Блокеры до запуска</div>
+      <ul class="card-list list-blocker">
+        <li>Метки уходят в органику — атрибуция рекламного трафика не работает, корень в архитектуре шорт-ссылок. Дедлайн 8 июня</li>
+        <li>page_location режется Google'ом — решение согласовывается, в работе</li>
+      </ul>
+    </div>
+
+    <div class="card" data-status="Planning" data-type="Marketing Campaign">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-44" target="_blank">Social Trading App</a></div>
+        <span class="badge badge-planning">Planning</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Marketing Campaign</span><span class="owner">@Viktor Smirnov</span></div>
+      <div class="empty-card">Нет обновлений — ожидаем KV/Visual от продукта (конец июня)</div>
+    </div>
+
+    <div class="card" data-status="Development" data-type="Marketing Campaign">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-45" target="_blank">AI Trading стратегии</a></div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Marketing Campaign</span><span class="owner">@Viktor Smirnov</span></div>
+      <div class="card-section-label label-wip">В работе</div>
+      <ul class="card-list list-wip">
+        <li>Промо в разработке</li>
+        <li>Задачи на продукте в работе</li>
+      </ul>
+    </div>
+
+    <div class="card" data-status="Development" data-type="Marketing Campaign">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-38" target="_blank">PARTNER SCOUT</a></div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Marketing Campaign</span><span class="owner">@Elena Panagi</span></div>
+      <div class="empty-card">Нет обновлений за эту неделю</div>
+    </div>
+
+  </div>
+
+  <!-- ===== ПАРТНЕРСКОЕ ПРИЛОЖЕНИЕ ===== -->
+  <div class="group-header">Партнерское приложение <span class="group-count">1</span></div>
+  <div class="grid">
+
+    <div class="card" data-status="Development" data-type="Партнерское приложение">
+      <div class="card-top">
+        <div class="card-title">Партнёрские приложения</div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Партнерское приложение</span><span class="owner">@Sergei Iaroshevich</span></div>
+      <div class="card-section-label label-done">Сделано</div>
+      <ul class="card-list list-done">
+        <li>Evaluation (2): Voodoo — GPT Trader — новый проект, ревью приложения</li>
+        <li>Atlas Trading Lab — начали интеграцию</li>
+        <li>Quick Trades (Mentor Lab) — разработчик написал ТЗ трекинга, 8 июня созвон для ревью</li>
+        <li>PracticX — создана страница проекта, протестирована интеграция, тестовый залив трафика на стороне партнёра</li>
+        <li>Описание стадий Integration, Cancelled, Live Ops — 100%</li>
+        <li>Методичка и тесты для AM по запуску партнёрских приложений</li>
+        <li>Согласована архитектура упрощения трекинга событий, задачи в работе: <a href="https://pworks.atlassian.net/browse/ANAL-3441" target="_blank">ANAL-3441</a>, <a href="https://pworks.atlassian.net/browse/AFFI-1531" target="_blank">AFFI-1531</a></li>
+        <li>Согласован Bot SDK с CMO, PRD описан на 50%</li>
+        <li>Согласованы задачи на креативы с CPS</li>
+      </ul>
+      <div class="card-section-label label-wip">В работе</div>
+      <ul class="card-list list-wip">
+        <li>Manish — потеряли доступ к аккаунту, партнёр будет выпускать приложение заново</li>
+        <li>TradeNova AI — не отправляют эхо-события, KPI сосредоточен на подписках</li>
+        <li>PocketOne — ROI отрицательный, заказывают новые крео, тестят новые гео</li>
+        <li>Neos Claude Trade — поиск разработчиков для партнёра</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- ===== CPA ===== -->
+  <div class="group-header">CPA <span class="group-count">1</span></div>
+  <div class="grid">
+    <div class="card" data-status="Development" data-type="Other">
+      <div class="card-top">
+        <div class="card-title">CPA in-house</div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Other</span></div>
+      <div class="card-section-label label-done">Сделано</div>
+      <ul class="card-list list-done">
+        <li>Технический релиз Soft Launch завершён — CPA готов к масштабированию</li>
+        <li>Когортный отчёт в кабинете готов к релизу</li>
+        <li>CPA внедрён в MAIN-отчёт в Tableau</li>
+        <li>Проведены созвоны по процессам: сверки, завод оферов (AP-48 live, AP-49/AP-50 done)</li>
+        <li>Перевод открытия оферов, завода и доступов на саппорт</li>
+        <li>Лайв-сверки с командой риска</li>
+        <li>Методичка по CPA для команды завершена</li>
+        <li>MBR за май закрыт</li>
+        <li>OHM на рельсы партнёрки: реестр маркетинговых стоковых аккаунтов с доступом к Pocketbroker и приёмом UTM. В понедельник онбординг для Антона и Димы</li>
+      </ul>
+      <div class="card-section-label label-wip">В работе</div>
+      <ul class="card-list list-wip">
+        <li>Перевод оставшихся CPA-партнёров на рельсы партнёрки, завершение миграции канала</li>
+        <li>Partner Limits: фиксация финансовых условий на момент смены плана партнёра</li>
+        <li>Navigator: анализ по 13 ролям, ждём оставшиеся 3</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== GOOGLE ===== -->
+  <div class="group-header">Google Project <span class="group-count">3</span></div>
+  <div class="grid">
+
+    <div class="card" data-status="Development" data-type="Google Project">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-37" target="_blank">Google App User Acquisition Optimization</a></div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Google Project</span><span class="owner">@Anton Kim</span></div>
+      <div class="card-section-label label-done">Сделано</div>
+      <ul class="card-list list-done">
+        <li>Скорректирован бюджет на июнь, ТЗ передано OHM</li>
+        <li>Запущен трафик на Pocket: From Traders to Traders (iOS)</li>
+      </ul>
+    </div>
+
+    <div class="card" data-status="Development" data-type="Google Project">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-35" target="_blank">Google App Retargeting Optimization</a></div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Google Project</span><span class="owner">@Anton Kim</span></div>
+      <div class="card-section-label label-wip">В работе</div>
+      <ul class="card-list list-wip">
+        <li>Передача аудиторий команде OHM — в активной работе у дата-инженера</li>
+      </ul>
+    </div>
+
+    <div class="card" data-status="Development" data-type="Google Project">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-36" target="_blank">Web Attribution Fix</a></div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Google Project</span><span class="owner">@Anton Kim</span></div>
+      <div class="card-section-label label-wip">В работе</div>
+      <ul class="card-list list-wip">
+        <li>Настройка Enhanced конверсий передана командам аналитики и разработки (фронт + S2S)</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- ===== OTHER ===== -->
+  <div class="group-header">Other <span class="group-count">3</span></div>
+  <div class="grid">
+
+    <div class="card" data-status="Development" data-type="Other">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-41" target="_blank">Landing Builder</a></div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Other</span><span class="owner">@Alexander Shiryshev</span></div>
+      <div class="card-section-label label-done">Сделано</div>
+      <ul class="card-list list-done">
+        <li>Добавлен вывод значения PageSpeed Insights после публикации лэндинга</li>
+        <li>Базовые автотесты сделаны на 30% (чеклист: ссылки, формы реги, адаптив)</li>
+        <li>Получен первый лэнд от партнёрки</li>
+        <li>Блоки по главной переданы — Антон перенесёт в конструктор</li>
+        <li>3 события трекинга реализованы: полный просмотр блока, время на блоке, 50% видимости</li>
+      </ul>
+      <div class="card-section-label label-wip">В работе</div>
+      <ul class="card-list list-wip">
+        <li>Коннект к аналитике в процессе — прогресс по сервис-аккаунту, осталось решить с правами</li>
+        <li>Получение данных из PageSpeed Insights по API для оценки лэндинга</li>
+        <li>Обновление блоков для сборки лэндинга под партнёра</li>
+        <li>Автотесты — до конца июня 100%</li>
+        <li>Остальные события трекинга — прокинем и протестим до конца месяца (из GA)</li>
+        <li>На очереди: лэнд AI-трейдинг стратегии</li>
+        <li>4 лэнда от Антона для закупки — нужно перенести в конструктор (<a href="https://pworks.atlassian.net/browse/CPS-8277" target="_blank">CPS-8277</a>)</li>
+      </ul>
+    </div>
+
+    <div class="card" data-status="Development" data-type="Other">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-31" target="_blank">Rebranding</a></div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Other</span><span class="owner">@Viktor Smirnov</span></div>
+      <div class="card-section-label label-wip">В работе</div>
+      <ul class="card-list list-wip">
+        <li>Всё по плану, ведётся работа над главной страницей</li>
+      </ul>
+    </div>
+
+    <div class="card" data-status="Development" data-type="Other">
+      <div class="card-top">
+        <div class="card-title"><a href="https://potrade.atlassian.net/browse/MP-11" target="_blank">Retarget Always on Pocket Pass</a></div>
+        <span class="badge badge-dev">Development</span>
+      </div>
+      <div class="card-meta"><span class="meta-tag">Other</span><span class="owner">@Viktor Smirnov</span></div>
+      <div class="card-section-label label-done">Сделано</div>
+      <ul class="card-list list-done">
+        <li>Промо готово</li>
+      </ul>
+      <div class="card-section-label label-wip">В работе</div>
+      <ul class="card-list list-wip">
+        <li>Ожидаем запуска Pocket Pass продуктом</li>
+      </ul>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  let activeType = 'all';
+  let activeStatus = 'all';
+  function applyFilters() {
+    document.querySelectorAll('.card').forEach(card => {
+      const typeMatch = activeType === 'all' || card.dataset.type === activeType;
+      const statusMatch = activeStatus === 'all' || card.dataset.status === activeStatus;
+      card.style.display = (typeMatch && statusMatch) ? '' : 'none';
+    });
+    document.querySelectorAll('.group-header').forEach(header => {
+      const grid = header.nextElementSibling;
+      if (!grid) return;
+      const visible = grid.querySelectorAll('.card:not([style*="display: none"])');
+      header.style.display = visible.length > 0 ? '' : 'none';
+      grid.style.display = visible.length > 0 ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('#type-filters .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#type-filters .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeType = btn.dataset.filterType;
+      applyFilters();
+    });
+  });
+  document.querySelectorAll('#status-filters .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#status-filters .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeStatus = btn.dataset.filterStatus;
+      applyFilters();
+    });
+  });
+</script>
+</body>
+</html>
